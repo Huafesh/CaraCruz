@@ -1,0 +1,349 @@
+/* --- Variables & Theme --- */
+:root {
+    --primary-gold: #FFD700;
+    --primary-gold-dark: #ccac00;
+    --text-color: #e6e6e6;
+    --bg-dark: #0f0c29;
+    --bg-gradient: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    --glass-bg: rgba(255, 255, 255, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --font-main: 'Outfit', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: var(--font-main);
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    color: var(--text-color);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem;
+    overflow-x: hidden;
+}
+
+/* --- Layout Wrappers --- */
+.main-container {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: center;
+    z-index: 10;
+    /* Above background elements */
+}
+
+/* --- Typography --- */
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(to right, #fff, var(--primary-gold));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+h1 sup {
+    font-size: 1rem;
+    color: var(--primary-gold);
+    text-shadow: none;
+}
+
+/* --- Glassmorphism Cards --- */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    width: 100%;
+    box-shadow: var(--glass-shadow);
+    transition: transform 0.3s ease;
+}
+
+.glass-panel:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* --- Auth Section --- */
+.auth-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.user-greeting {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+.btn-auth {
+    width: 100%;
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: all 0.2s ease;
+}
+
+.btn-google {
+    background: white;
+    color: #333;
+}
+
+.btn-google:hover {
+    background: #f1f1f1;
+}
+
+.btn-logout {
+    background: rgba(255, 59, 48, 0.2);
+    color: #ff5b5b;
+    border: 1px solid rgba(255, 59, 48, 0.3);
+}
+
+.btn-logout:hover {
+    background: rgba(255, 59, 48, 0.3);
+}
+
+/* --- Music Player --- */
+.music-player {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.song-title {
+    text-align: center;
+    font-weight: 600;
+    color: var(--primary-gold);
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.control-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.2s;
+}
+
+.control-btn:hover {
+    transform: scale(1.1);
+    color: var(--primary-gold);
+}
+
+.progress-container {
+    width: 100%;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary-gold);
+    cursor: pointer;
+}
+
+/* --- Coin & Visualizer --- */
+.coin-section {
+    position: relative;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+#canvas-audio {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 350px;
+    height: 350px;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.moneda {
+    width: 220px;
+    height: 220px;
+    position: relative;
+    transform-style: preserve-3d;
+    z-index: 2;
+    border-radius: 50%;
+    box-shadow: 0 0 50px rgba(255, 215, 0, 0.2);
+}
+
+.cara,
+.cruz {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.cara img,
+.cruz img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cruz {
+    transform: rotateY(180deg);
+}
+
+/* --- Action Area --- */
+.action-area {
+    text-align: center;
+}
+
+.result-text {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    min-height: 1.5rem;
+}
+
+.btn-launch {
+    background: linear-gradient(45deg, var(--primary-gold), #FFA500);
+    border: none;
+    padding: 1rem 3rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #1a1a1a;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.btn-launch:not(:disabled):hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.6);
+}
+
+.btn-launch:disabled {
+    filter: grayscale(1);
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* --- Stats Grid --- */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-bottom: 2px;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* --- Mobile Responsiveness (Default) --- */
+@media (max-width: 480px) {
+    h1 {
+        font-size: 2rem;
+    }
+
+    .moneda {
+        width: 180px;
+        height: 180px;
+    }
+
+    #canvas-audio {
+        width: 300px;
+        height: 300px;
+    }
+}
+
+/* --- Desktop Layout (Tablet & Up) --- */
+@media (min-width: 768px) {
+    .main-container {
+        max-width: 900px;
+        /* Wider container for 2 columns */
+    }
+
+    .game-content-wrapper {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        /* Equal columns */
+        gap: 2rem;
+        width: 100%;
+        align-items: start;
+        /* Align tops */
+    }
+
+    .game-left {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .game-right {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        padding-top: 50px;
+        /* Offset to align better with Coin */
+    }
+
+    /* Adjust Coin Section for Desktop */
+    .coin-section {
+        margin: 0;
+        height: auto;
+        padding: 2rem 0;
+    }
+}

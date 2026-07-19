@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cara o Cruzpe🔥 - Sol Peruano</title>
+
+    <!-- Strings Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <!-- Remix Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet" />
+
+    <!-- 🔥 FAVICON -->
+    <link rel="icon" type="image/png" href="favicon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="shortcut icon" href="favicon.ico">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Cara o Cruzpe🔥">
+    <link rel="manifest" href="site.webmanifest">
+
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <div class="main-container">
+
+        <h1>¿Cara o Cruz<sup>pe <i class="ri-fire-fill"></i></sup>?</h1>
+
+        <!-- 🔐 Auth Panel -->
+        <div class="glass-panel" id="auth-panel">
+            <div class="auth-header">
+                <span id="user-info" class="user-greeting">¡Bienvenido!</span>
+                <button id="logout-btn" class="btn-auth btn-logout" style="display:none;">
+                    Cerrar Sesión
+                </button>
+            </div>
+
+            <button id="login-google" class="btn-auth btn-google">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" width="20" height="20">
+                Iniciar sesión con Google
+            </button>
+        </div>
+
+        <!-- 🎮 Game Content Wrapper (Grid on Desktop) -->
+        <div class="game-content-wrapper">
+
+            <!-- ⬅️ Left Column: Coin & Actions -->
+            <div class="game-left">
+                <!-- 🪙 Coin Section -->
+                <div class="coin-section">
+                    <canvas id="canvas-audio"></canvas>
+                    <div class="moneda" id="moneda">
+                        <div class="cara">
+                            <img src="img/sol-cara.png" alt="Cara del sol peruano">
+                        </div>
+                        <div class="cruz">
+                            <img src="img/sol-cruz.png" alt="Cruz del sol peruano">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🎮 Action Area -->
+                <div class="action-area">
+                    <p id="resultado-texto" class="result-text">Haz clic para probar tu suerte</p>
+                    <button onclick="lanzarMoneda()" id="boton" class="btn-launch">
+                        Lanzar Moneda
+                    </button>
+                </div>
+            </div>
+
+            <!-- ➡️ Right Column: Music & Stats -->
+            <div class="game-right">
+                <!-- 🎵 Music Player -->
+                <div class="glass-panel music-player">
+                    <div id="nombre-beat" class="song-title">
+                        <i class="ri-music-2-fill"></i> Selecciona tu Vibe <i class="ri-fire-fill"></i>
+                    </div>
+
+                    <div class="controls">
+                        <button id="anterior" class="control-btn"><i class="ri-skip-back-mini-fill"></i></button>
+                        <button id="playpause" class="control-btn"><i class="ri-play-circle-fill"
+                                style="font-size: 2.5rem;"></i></button>
+                        <button id="siguiente" class="control-btn"><i class="ri-skip-forward-mini-fill"></i></button>
+                    </div>
+
+                    <div class="progress-container">
+                        <input type="range" id="barra-progreso" value="0" min="0" max="100" step="1">
+                    </div>
+                </div>
+
+                <!-- 📊 Stats -->
+                <div class="glass-panel" style="margin-top: 10px;">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">Caras</span>
+                            <span id="contador-cara" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Cruces</span>
+                            <span id="contador-cruz" class="stat-value">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Total</span>
+                            <span id="contador-total" class="stat-value">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Placeholder for Ranking if loaded -->
+                <div id="ranking-container-placeholder"></div>
+            </div>
+
+        </div> <!-- End game-content-wrapper -->
+
+    </div>
+
+    <audio id="audio-lanzar" src="sonidos/lanzar-moneda.mp3" preload="auto"></audio>
+    <audio id="audio-tambor" src="sonidos/tambor.mp3" preload="auto"></audio>
+    <audio id="audio-yape" src="sonidos/yape.mp3" preload="auto"></audio>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCzC8djbHbjTvbvqSNdDnx_gKWRJ8VDfHw",
+            authDomain: "cara-o-cruz-3368a.firebaseapp.com",
+            projectId: "cara-o-cruz-3368a",
+            storageBucket: "cara-o-cruz-3368a.appspot.com",
+            messagingSenderId: "200784640180",
+            appId: "1:200784640180:web:597922e693a3d5ec637fe1",
+            measurementId: "G-YG8MWLCLPY",
+            databaseURL: "https://cara-o-cruz-3368a-default-rtdb.firebaseio.com"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.database();
+        let userId = null;
+
+        document.getElementById("login-google").onclick = () => {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            auth.signInWithPopup(provider).catch(alert);
+        };
+
+        document.getElementById("logout-btn").onclick = () => auth.signOut();
+
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                userId = user.uid;
+                // 🌎 Obtener país del usuario desde IPinfo e insertar en Firebase
+                fetch("https://ipinfo.io/json?token=92a156261ba1e8")
+                    .then(response => response.json())
+                    .then(data => {
+                        const pais = data.country || "XX";
+                        db.ref(`usuarios/${userId}/pais`).set(pais);
+                    })
+                    .catch(console.error);
+
+                document.getElementById("user-info").textContent = `Hola, ${user.displayName || "usuario"}`;
+                document.getElementById("logout-btn").style.display = "block";
+                document.getElementById("login-google").style.display = "none";
+                cargarEstadisticas();
+            } else {
+                userId = null;
+                document.getElementById("user-info").textContent = "Inicia sesión para stats 😄";
+                document.getElementById("logout-btn").style.display = "none";
+                document.getElementById("login-google").style.display = "flex";
+                mostrarEstadisticas(0, 0, 0);
+            }
+        });
+
+        function mostrarEstadisticas(caras, cruces, total) {
+            document.getElementById("contador-cara").textContent = caras;
+            document.getElementById("contador-cruz").textContent = cruces;
+            document.getElementById("contador-total").textContent = total;
+        }
+
+        function cargarEstadisticas() {
+            if (!userId) return;
+            const statsRef = db.ref(`usuarios/${userId}/estadisticas`);
+            statsRef.once('value').then(snapshot => {
+                const data = snapshot.val();
+                mostrarEstadisticas(data?.caras || 0, data?.cruces || 0, data?.total || 0);
+            });
+        }
+
+        // 🎵 Música
+        const beats = [
+            "POR MIS CALLES.mp3", "EL LOCO DEL BARRIO.mp3", "DE CHILL.mp3",
+            "Romántico.mp3", "APARTADO DEL CAMINO.mp3", "E L L A.mp3",
+            "OLD SCHOOL.mp3", "Carla Morrison.mp3", "UNDERGROUND KINGS.mp3",
+            "PORTAL.mp3", "LA MEJOR.mp3", "MULTIVERSO 🪐.mp3",
+            "SAD.mp3", "LIBRE.mp3", "💔.mp3",
+            "DESAMOR.mp3", "desilusión 💔.mp3", "🪐.mp3",
+            "MIS CALLES.mp3", "90 s.mp3", "FRIV 🔥.mp3"
+        ];
+
+        let indiceBeat = Math.floor(Math.random() * beats.length);
+        const audioBase = new Audio();
+        audioBase.loop = true;
+        audioBase.volume = 0.6;
+
+        const nombreBeat = document.getElementById("nombre-beat");
+        const barra = document.getElementById("barra-progreso");
+        const botonPlay = document.getElementById("playpause");
+        const anterior = document.getElementById("anterior");
+        const siguiente = document.getElementById("siguiente");
+
+        function cargarBeat(index) {
+            indiceBeat = (index + beats.length) % beats.length;
+            audioBase.src = `sonidos/beats/${beats[indiceBeat]}`;
+            // Remove symbols from filename for cleaner display
+            const beatName = beats[indiceBeat].replace(".mp3", "");
+            nombreBeat.innerHTML = `<i class="ri-music-2-fill"></i> ${beatName} <i class="ri-fire-fill"></i>`;
+
+            audioBase.play()
+                .then(() => {
+                    actualizarBotonPlay(true);
+                })
+                .catch(() => {
+                    actualizarBotonPlay(false);
+                });
+        }
+
+        function actualizarBotonPlay(reproduciendo) {
+            if (reproduciendo) {
+                botonPlay.innerHTML = '<i class="ri-pause-circle-fill" style="font-size: 2.5rem;"></i>';
+            } else {
+                botonPlay.innerHTML = '<i class="ri-play-circle-fill" style="font-size: 2.5rem;"></i>';
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const desbloquearAudio = () => {
+                cargarBeat(indiceBeat);
+                window.removeEventListener("click", desbloquearAudio);
+            };
+            window.addEventListener("click", desbloquearAudio);
+        });
+
+        botonPlay.onclick = () => {
+            if (audioBase.paused) {
+                audioBase.play();
+                actualizarBotonPlay(true);
+            } else {
+                audioBase.pause();
+                actualizarBotonPlay(false);
+            }
+        };
+
+        anterior.onclick = () => cargarBeat(indiceBeat - 1);
+        siguiente.onclick = () => cargarBeat(indiceBeat + 1);
+
+        audioBase.ontimeupdate = () => {
+            barra.max = Math.floor(audioBase.duration) || 100;
+            barra.value = Math.floor(audioBase.currentTime);
+        };
+
+        barra.oninput = () => {
+            audioBase.currentTime = barra.value;
+        };
+
+        function bajarVolumenBase() { audioBase.volume = 0.2; }
+        function subirVolumenBase() { audioBase.volume = 0.6; }
+
+        let rotacionTotal = 0;
+
+        function lanzarMoneda() {
+            const moneda = document.getElementById("moneda");
+            const textoResultado = document.getElementById("resultado-texto");
+            const boton = document.getElementById("boton");
+            const audioLanzar = document.getElementById("audio-lanzar");
+            const audioTambor = document.getElementById("audio-tambor");
+            const audioYape = document.getElementById("audio-yape");
+
+            boton.disabled = true;
+            textoResultado.textContent = "Lanzando...";
+            audioLanzar.currentTime = 0;
+            audioLanzar.play();
+            audioTambor.currentTime = 0;
+            audioTambor.play();
+            bajarVolumenBase();
+
+            const esCara = Math.random() < 0.5;
+            const ajuste = esCara ? 0 : 180;
+            rotacionTotal += 1080;
+            const rotacionFinal = rotacionTotal + ajuste;
+            moneda.style.transition = 'transform 4.5s cubic-bezier(0.7, 0, 0.3, 1)';
+            moneda.style.transform = `rotateY(${rotacionFinal}deg)`;
+
+            setTimeout(() => {
+                textoResultado.textContent = esCara ? "¡Salió cara! \u2600\uFE0F" : "¡Salió cruz! \uD83C\uDFDB\uFE0F";
+
+                audioYape.currentTime = 0;
+                audioYape.play();
+                boton.disabled = false;
+                subirVolumenBase();
+
+                if (userId) {
+                    const statsRef = db.ref(`usuarios/${userId}/estadisticas`);
+                    statsRef.once('value').then(snapshot => {
+                        const data = snapshot.val() || { caras: 0, cruces: 0, total: 0 };
+                        const nuevas = {
+                            caras: data.caras + (esCara ? 1 : 0),
+                            cruces: data.cruces + (esCara ? 0 : 1),
+                            total: data.total + 1
+                        };
+                        statsRef.update(nuevas);
+                        mostrarEstadisticas(nuevas.caras, nuevas.cruces, nuevas.total);
+                    });
+                }
+            }, 4500);
+        }
+
+        window.lanzarMoneda = lanzarMoneda;
+
+        // Updated Rendering for Ranking to append to the right column if exists
+        function cargarRankingMundial() {
+            // Find the right column or default to main container
+            const parent = document.querySelector(".game-right") || document.querySelector(".main-container");
+
+            let rankingContainer = document.getElementById("ranking-mundial");
+            if (!rankingContainer) {
+                rankingContainer = document.createElement("div");
+                rankingContainer.id = "ranking-mundial";
+                rankingContainer.className = "glass-panel";
+                rankingContainer.style.marginTop = "20px";
+                rankingContainer.innerHTML = "<h2>🌍 Ranking Mundial</h2><ol id='lista-ranking' style='padding-left: 20px;'></ol>";
+                parent.appendChild(rankingContainer);
+            }
+
+            const usuariosRef = db.ref("usuarios");
+
+            usuariosRef.once("value").then(snapshot => {
+                const usuarios = snapshot.val();
+                const lista = [];
+
+                for (const uid in usuarios) {
+                    const u = usuarios[uid];
+                    if (u.estadisticas && u.pais) {
+                        lista.push({
+                            pais: u.pais,
+                            ...u.estadisticas
+                        });
+                    }
+                }
+
+                // Ordenar por lanzamientos totales
+                lista.sort((a, b) => b.total - a.total);
+
+                const listaHTML = document.getElementById("lista-ranking");
+                listaHTML.innerHTML = "";
+
+                lista.forEach((usuario, index) => {
+                    const li = document.createElement("li");
+                    li.style.marginBottom = "5px";
+                    const flag = `<img src="https://flagcdn.com/24x18/${usuario.pais.toLowerCase()}.png" alt="${usuario.pais}" style="margin-right:8px; vertical-align: middle;">`;
+                    li.innerHTML = `${flag} <strong>${usuario.total}</strong> lanzamientos`;
+                    listaHTML.appendChild(li);
+                });
+            });
+        }
+
+        // 🎧 Visualizador
+        const canvas = document.getElementById("canvas-audio");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 350;
+        canvas.height = 350;
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioCtx.createAnalyser();
+        const source = audioCtx.createMediaElementSource(audioBase);
+
+        source.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        analyser.fftSize = 64;
+
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function dibujarVisualizador() {
+            requestAnimationFrame(dibujarVisualizador);
+            analyser.getByteFrequencyData(dataArray);
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radio = 115; // Ajustado para el nuevo tamaño de moneda (220px / 2 + gap)
+
+            for (let i = 0; i < bufferLength; i++) {
+                const ang = (i / bufferLength) * 2 * Math.PI;
+                // Hacerlo más sutil
+                const alt = dataArray[i] / 5;
+                const x = cx + Math.cos(ang) * (radio + alt);
+                const y = cy + Math.sin(ang) * (radio + alt);
+
+                ctx.beginPath();
+                ctx.moveTo(cx + Math.cos(ang) * radio, cy + Math.sin(ang) * radio);
+                ctx.lineTo(x, y);
+                // Color dorado suave para el visualizador
+                ctx.strokeStyle = `rgba(255, 215, 0, ${dataArray[i] / 255})`;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+        }
+
+        document.body.addEventListener("click", () => {
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        });
+
+        dibujarVisualizador();
+
+    </script>
+</body>
+
+</html>
